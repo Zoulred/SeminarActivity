@@ -20,7 +20,7 @@ A Single Page Application (SPA) for a seminar guestbook, built with Vanilla Java
   - **ChatBot**: Independent class for chat interactions.
 
 ## Key Conventions
-- **Styling**: Makerspace aesthetic (Dark mode, Industrial Orange/Yellow accents, Monospace fonts).
+- **Styling**: Makerspace aesthetic (Dark mode #1a1a1a, Industrial Orange #ff8c00, Yellow #ffd700, Monospace fonts).
 - **Animations**: CSS Keyframes for entry (slideIn), page load (slideUpFade), and validation (shake).
-- **Security**: Basic HTML escaping for user inputs to prevent XSS.
+- **Security**: HTML escaping via `UI.escapeHTML` to prevent XSS.
 - **Persistence**: Data is stored as a JSON array in localStorage.
