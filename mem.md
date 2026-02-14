@@ -5,10 +5,19 @@
 A Single Page Application (SPA) for a seminar guestbook, built with Vanilla JavaScript, HTML5, and CSS3.
 
 ## Architecture
-- **GuestbookApp**: Main entry point, handles initialization and event orchestration.
-- **Storage**: Static class managing `localStorage` persistence ('guestbook_entries').
-- **UI**: Static class managing DOM manipulations, rendering, and animations.
-- **ChatBot**: Handles the logic for the floating chat assistant.
+- **File Structure**:
+  - `index.html`: Main entry point, links CSS and JS.
+  - `css/style.css`: Contains all Makerspace styling.
+  - `js/app.js`: Main application logic (`GuestbookApp`).
+  - `js/storage.js`: Handles data persistence (`Storage`).
+  - `js/ui.js`: Manages DOM and rendering (`UI`).
+  - `js/chatbot.js`: Controls the assistant (`ChatBot`).
+
+- **Modules**:
+  - **GuestbookApp**: Orchestrates the application flow.
+  - **Storage**: Static class for `localStorage` ('guestbook_entries').
+  - **UI**: Static class for DOM updates and animations.
+  - **ChatBot**: Independent class for chat interactions.
 
 ## Key Conventions
 - **Styling**: Makerspace aesthetic (Dark mode, Industrial Orange/Yellow accents, Monospace fonts).
