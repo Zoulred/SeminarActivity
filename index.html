@@ -1,84 +1,440 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Seminar Guestbook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; background-color: #f4f4f9; }
-        h1 { color: #333; text-align: center; }
-        .entry-form { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        input, textarea { width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
-        button:hover { background-color: #218838; }
-        #guest-list { list-style: none; padding: 0; margin-top: 2rem; }
-        .guest-entry { background: white; border-bottom: 1px solid #eee; padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
-        .guest-info strong { display: block; color: #555; }
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-gradient-start: #f8fafc;
+            --bg-gradient-end: #e2e8f0;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --error: #ef4444;
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --radius: 1rem;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            animation: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-main);
+            font-weight: 700;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            letter-spacing: -0.025em;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        /* Glass/Card Effect */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .entry-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        input, textarea {
+            padding: 0.875rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            background: #fff;
+            outline: none;
+            color: var(--text-main);
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button.primary-btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        button.primary-btn:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.3);
+        }
+
+        button.primary-btn:active {
+            transform: translateY(0);
+        }
+
+        .guest-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 0 0.5rem;
+        }
+
+        .guest-list-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .clear-btn:hover {
+            color: var(--error);
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        #guest-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .guest-entry {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: transform 0.2s;
+        }
+        
+        .guest-entry:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .guest-name {
+            display: block;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.35rem;
+            font-size: 1.1rem;
+        }
+
+        .guest-learn {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 3rem 1rem;
+            background: rgba(255,255,255,0.5);
+            border-radius: var(--radius);
+            border: 2px dashed var(--border);
+        }
+
+        /* Animations */
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-4px); }
+            40% { transform: translateX(4px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+            border-color: var(--error) !important;
+        }
     </style>
 </head>
 <body>
 
-    <h1>Welcome to the Seminar!</h1>
+    <div class="container">
+        <h1>Seminar Guestbook</h1>
 
-    <div class="entry-form">
-        <input type="text" id="nameInput" placeholder="Your Name">
-        <textarea id="learnInput" placeholder="What is one thing you learned today?"></textarea>
-        <button onclick="addEntry()">Sign Guestbook</button>
+        <div class="card">
+            <form id="guestForm" class="entry-form">
+                <div class="form-group">
+                    <label for="nameInput">Name</label>
+                    <input type="text" id="nameInput" placeholder="Enter your full name" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="learnInput">Key Takeaway</label>
+                    <textarea id="learnInput" placeholder="What is one thing you learned today?"></textarea>
+                </div>
+                <button type="submit" class="primary-btn">Sign Guestbook</button>
+            </form>
+        </div>
+
+        <div class="guest-list-section">
+            <div class="guest-list-header">
+                <h2>Recent Entries</h2>
+                <button id="clearBtn" class="clear-btn" style="display: none;">Clear All</button>
+            </div>
+            <ul id="guest-list">
+                <!-- Entries will be injected here -->
+            </ul>
+        </div>
     </div>
 
-    <ul id="guest-list">
-        </ul>
-
     <script>
-        // VIOLATION: Global variables polluting the namespace
-        const list = document.getElementById('guest-list');
+        /**
+         * Storage Utility
+         * Handles local storage operations
+         */
+        class Storage {
+            static KEY = 'guestbook_entries';
 
-        // Load data on startup
-        window.onload = function() {
-            const savedData = localStorage.getItem('guestbook_entries');
-            if (savedData) {
-                const entries = JSON.parse(savedData);
-                entries.forEach(entry => renderEntry(entry.name, entry.learn));
-            }
-        };
-
-        // VIOLATION: Single function doing too many things (Validation, Saving, UI Update)
-        function addEntry() {
-            const name = document.getElementById('nameInput').value;
-            const learn = document.getElementById('learnInput').value;
-
-            if (name === '' || learn === '') {
-                alert("Please fill in both fields!");
-                return;
+            static getEntries() {
+                const entries = localStorage.getItem(this.KEY);
+                return entries ? JSON.parse(entries) : [];
             }
 
-            // 1. UI Logic
-            renderEntry(name, learn);
-
-            // 2. Data Persistence Logic
-            saveToStorage(name, learn);
-
-            // 3. Cleanup Logic
-            document.getElementById('nameInput').value = '';
-            document.getElementById('learnInput').value = '';
-        }
-
-        function renderEntry(name, learn) {
-            const li = document.createElement('li');
-            li.className = 'guest-entry';
-            li.innerHTML = `<div class="guest-info"><strong>${name}</strong><span>Learned: ${learn}</span></div>`;
-            list.appendChild(li);
-        }
-
-        function saveToStorage(name, learn) {
-            let entries = [];
-            const savedData = localStorage.getItem('guestbook_entries');
-            if (savedData) {
-                entries = JSON.parse(savedData);
+            // Adds entry to the beginning of the array (Newest first)
+            static addEntry(entry) {
+                const entries = this.getEntries();
+                entries.unshift(entry); 
+                localStorage.setItem(this.KEY, JSON.stringify(entries));
+                return entries;
             }
-            entries.push({ name: name, learn: learn });
-            localStorage.setItem('guestbook_entries', JSON.stringify(entries));
+
+            static clearEntries() {
+                localStorage.removeItem(this.KEY);
+            }
         }
+
+        /**
+         * UI Utility
+         * Handles DOM manipulation
+         */
+        class UI {
+            static list = document.getElementById('guest-list');
+            static form = document.getElementById('guestForm');
+            static clearBtn = document.getElementById('clearBtn');
+            static nameInput = document.getElementById('nameInput');
+            static learnInput = document.getElementById('learnInput');
+
+            static displayEntries() {
+                const entries = Storage.getEntries();
+                this.list.innerHTML = '';
+                
+                if (entries.length === 0) {
+                    this.showEmptyState();
+                } else {
+                    // Loop naturally, appending each. Since Storage is Newest->Oldest,
+                    // appending creates [Newest, Oldest] visual order.
+                    entries.forEach(entry => this.appendEntry(entry));
+                    this.clearBtn.style.display = 'block';
+                }
+            }
+
+            static showEmptyState() {
+                this.list.innerHTML = '<div class="empty-state">No entries yet. Be the first to share your learning!</div>';
+                this.clearBtn.style.display = 'none';
+            }
+
+            static createEntryElement(entry) {
+                const li = document.createElement('li');
+                li.className = 'guest-entry';
+                li.innerHTML = `
+                    <span class="guest-name">${this.escapeHTML(entry.name)}</span>
+                    <span class="guest-learn">${this.escapeHTML(entry.learn)}</span>
+                `;
+                return li;
+            }
+
+            static appendEntry(entry) {
+                const li = this.createEntryElement(entry);
+                this.list.appendChild(li);
+            }
+
+            static prependEntry(entry) {
+                // If showing empty state, clear it first
+                if (this.list.querySelector('.empty-state')) {
+                    this.list.innerHTML = '';
+                    this.clearBtn.style.display = 'block';
+                }
+
+                const li = this.createEntryElement(entry);
+                // Insert at top
+                if (this.list.firstChild) {
+                    this.list.insertBefore(li, this.list.firstChild);
+                } else {
+                    this.list.appendChild(li);
+                }
+            }
+
+            static clearForm() {
+                this.nameInput.value = '';
+                this.learnInput.value = '';
+                // Optional: blur or keep focus depending on UX preference. 
+                // Removing focus feels cleaner after submission in this context.
+                this.nameInput.blur();
+                this.learnInput.blur();
+            }
+
+            static validateInputs() {
+                const name = this.nameInput.value.trim();
+                const learn = this.learnInput.value.trim();
+                let isValid = true;
+
+                if (name === '') {
+                    this.shakeElement(this.nameInput);
+                    isValid = false;
+                }
+                if (learn === '') {
+                    this.shakeElement(this.learnInput);
+                    isValid = false;
+                }
+
+                return isValid ? { name, learn } : null;
+            }
+
+            static shakeElement(element) {
+                element.classList.remove('shake'); // Reset if already shaking
+                void element.offsetWidth; // Trigger reflow
+                element.classList.add('shake');
+                element.focus();
+            }
+
+            static escapeHTML(str) {
+                return str.replace(/[&<>'"]/g, 
+                    tag => ({
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        "'": '&#39;',
+                        '"': '&quot;'
+                    }[tag])
+                );
+            }
+        }
+
+        /**
+         * Main Application Controller
+         */
+        class GuestbookApp {
+            static init() {
+                // Load entries on start
+                UI.displayEntries();
+
+                // Event Listeners
+                UI.form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleSubmit();
+                });
+
+                UI.clearBtn.addEventListener('click', () => {
+                    if(confirm('Are you sure you want to delete all entries? This action cannot be undone.')) {
+                        Storage.clearEntries();
+                        UI.displayEntries();
+                    }
+                });
+            }
+
+            static handleSubmit() {
+                const data = UI.validateInputs();
+                
+                if (data) {
+                    // Add to storage
+                    Storage.addEntry(data);
+                    // Add to UI (Prepend to show at top)
+                    UI.prependEntry(data);
+                    // Reset form
+                    UI.clearForm();
+                }
+            }
+        }
+
+        // Initialize App when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            GuestbookApp.init();
+        });
     </script>
 </body>
 </html>
